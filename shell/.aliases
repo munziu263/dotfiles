@@ -10,7 +10,7 @@ _nvim_profile() {
     shift
     # Install deps if needed (fast no-op if already installed)
     bash "${DOTFILES_DIR:-$HOME/dotfiles}/shell/profile-deps.sh" "$profile"
-    NVIM_APPNAME="$profile" nvim "$@"
+    NVIM_APPNAME="$profile" mvim "$@"
 }
 
 # Neovim profiles (NVIM_APPNAME + lazy deps)

@@ -1,41 +1,42 @@
+-- Treesitter: parser installer + highlighting/indentation via Neovim builtins
+-- New API (nvim-treesitter v1.x) — no more `configs` module
+
+local langs = {
+	"bash",
+	"c",
+	"diff",
+	"html",
+	"java",
+	"javascript",
+	"lua",
+	"luadoc",
+	"markdown",
+	"markdown_inline",
+	"python",
+	"query",
+	"typescript",
+	"vim",
+	"vimdoc",
+	"zig",
+}
+
 return {
-	{ -- Highlight, edit, and navigate code
+	{
 		"nvim-treesitter/nvim-treesitter",
 		build = ":TSUpdate",
-		main = "nvim-treesitter.configs", -- Sets main module to use for opts
-		-- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-		opts = {
-			ensure_installed = {
-				-- kickstart recommendations
-				"bash",
-				"diff",
-				"html",
-				"lua",
-				"luadoc",
-				"markdown",
-				"markdown_inline",
-				"query",
-				"vim",
-				"vimdoc",
-				-- my requests
-				"c",
-				"java",
-				"python",
-				"javascript",
-				"typescript",
-				"zig",
-			},
-			-- Autoinstall languages that are not installed
-			auto_install = true,
-			highlight = {
-				enable = true,
-				-- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
-				--  If you are experiencing weird indenting issues, add the language to
-				--  the list of additional_vim_regex_highlighting and disabled languages for indent.
-				additional_vim_regex_highlighting = { "ruby" },
-			},
-			indent = { enable = true, disable = { "ruby" } },
-		},
+		config = function()
+			-- Install parsers
+			require("nvim-treesitter").install(langs)
+
+			-- Enable treesitter highlighting + indentation for installed languages
+			vim.api.nvim_create_autocmd("FileType", {
+				pattern = langs,
+				callback = function()
+					vim.treesitter.start()
+					vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+				end,
+			})
+		end,
 	},
 }
 -- vim: ts=2 sts=2 sw=2 et
