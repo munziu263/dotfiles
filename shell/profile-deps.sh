@@ -32,9 +32,9 @@ while IFS= read -r line || [[ -n "$line" ]]; do
 
     case "$manager" in
         brew)
-            if ! brew list "$package" &>/dev/null; then
+            if ! command -v "$package" &>/dev/null; then
                 echo "📦 Installing $package via brew..."
-                brew install "$package"
+                HOMEBREW_NO_AUTO_UPDATE=1 brew install "$package"
                 installed=$((installed + 1))
             fi
             ;;
