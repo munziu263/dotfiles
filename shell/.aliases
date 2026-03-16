@@ -15,6 +15,7 @@ _nvim_profile() {
 
 # Neovim profiles (NVIM_APPNAME + lazy deps)
 alias mvim='_nvim_profile mvim'
+alias xvim='_nvim_profile xvim'      # Executable: REPL, DAP, tmux send
 # alias pvim='_nvim_profile pvim'    # Python: pyright, ruff, debugpy
 # alias tvim='_nvim_profile tvim'    # TypeScript: ts_ls, prettier, eslint
 # alias zvim='_nvim_profile zvim'    # Zig: zls
