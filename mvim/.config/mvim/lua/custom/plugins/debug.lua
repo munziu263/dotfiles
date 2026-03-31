@@ -3,9 +3,7 @@ return {
   'mfussenegger/nvim-dap',
   dependencies = {
     -- Creates a beautiful debugger UI
-    'rcarriga/nvim-dap-ui',
-    -- Required dependency for nvim-dap-ui
-    'nvim-neotest/nvim-nio',
+    'igorlfs/nvim-dap-view',
     -- Installs the debug adapters for you
     'williamboman/mason.nvim',
     'jay-babu/mason-nvim-dap.nvim',
@@ -14,7 +12,7 @@ return {
   },
   keys = function(_, keys)
     local dap = require 'dap'
-    local dapui = require 'dapui'
+    local dap_view = require 'dap-view'
     return {
       -- Basic debugging keymaps, feel free to change to your liking!
       { '<F5>', dap.continue, desc = 'Debug: Start/Continue' },
@@ -30,13 +28,13 @@ return {
         desc = 'Debug: Set Breakpoint',
       },
       -- Toggle to see last session result. Without this, you can't see session output in case of unhandled exception.
-      { '<F7>', dapui.toggle, desc = 'Debug: See last session result.' },
+      { '<F7>', dap_view.toggle, desc = 'Debug: See last session result.' },
       unpack(keys),
     }
   end,
   config = function()
     local dap = require 'dap'
-    local dapui = require 'dapui'
+    local dap_view = require 'dap-view'
     require('mason-nvim-dap').setup {
       automatic_installation = true,
       -- provide additional configuration to the handlers
@@ -46,24 +44,8 @@ return {
         'debugpy',
       },
     }
-    -- Dap UI setup
-    dapui.setup {
-      -- Set icons to characters that are more likely to work in every terminal.
-      icons = { expanded = '▾', collapsed = '▸', current_frame = '*' },
-      controls = {
-        icons = {
-          pause = '⏸',
-          play = '▶',
-          step_into = '⏎',
-          step_over = '⏭',
-          step_out = '⏮',
-          step_back = 'b',
-          run_last = '▶▶',
-          terminate = '⏹',
-          disconnect = '⏏',
-        },
-      },
-    }
+    -- Dap View setup
+    dap_view.setup {}
     -- Change breakpoint icons
     vim.api.nvim_set_hl(0, 'DapBreak', { fg = '#e51400' })
     vim.api.nvim_set_hl(0, 'DapStop', { fg = '#ffcc00' })
@@ -76,9 +58,9 @@ return {
       vim.fn.sign_define(tp, { text = icon, texthl = hl, numhl = hl })
     end
 
-    dap.listeners.after.event_initialized['dapui_config'] = dapui.open
-    dap.listeners.before.event_terminated['dapui_config'] = dapui.close
-    dap.listeners.before.event_exited['dapui_config'] = dapui.close
+    dap.listeners.after.event_initialized['dap_view_config'] = dap_view.open
+    dap.listeners.before.event_terminated['dap_view_config'] = dap_view.close
+    dap.listeners.before.event_exited['dap_view_config'] = dap_view.close
 
     -- Install python specific config
     require('dap-python').setup()
