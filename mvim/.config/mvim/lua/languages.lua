@@ -14,7 +14,9 @@ M.core = {
 	-- ty comes from brew (deps.txt); ruff formats through conform
 	{ ft = { "python" }, servers = { "ty" }, mason = { "ruff" }, parsers = { "python" } },
 	{ ft = { "zig", "zir" }, servers = { "zls" }, mason = { "zls" }, parsers = { "zig" } },
-	{ ft = { "c", "cpp", "objc", "objcpp" }, servers = { "clangd" }, mason = { "clangd", "clang-format" }, parsers = { "c", "cpp" } },
+	{ ft = { "c", "cpp", "objc", "objcpp" }, servers = { "clangd" }, mason = { "clangd" }, parsers = { "c", "cpp" } },
+	-- (clang-format is not installed here: Mason builds LLVM from source where pip has
+	-- no wheel for it. conform uses it when it is on PATH.)
 }
 
 M.on_demand = {
