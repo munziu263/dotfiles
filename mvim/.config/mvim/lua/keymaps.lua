@@ -18,7 +18,7 @@ vim.keymap.set("n", "<right>", '<cmd>echo "Use l to move!!"<CR>')
 vim.keymap.set("n", "<up>", '<cmd>echo "Use k to move!!"<CR>')
 vim.keymap.set("n", "<down>", '<cmd>echo "Use j to move!!"<CR>')
 
--- Navigation between vim windows and tmux panes is handled by vim-tmux-navigator plugin
+-- Navigation between vim windows and Rex panes: lua/custom/plugins/rex-navigator.lua
 
 -- Highlight when yanking (copying) text
 vim.api.nvim_create_autocmd("TextYankPost", {
