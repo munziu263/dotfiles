@@ -13,6 +13,19 @@ _nvim_profile() {
     NVIM_APPNAME="$profile" nvim "$@"
 }
 
+# Run Claude in yolo mode with local plugins
+CDSP_PLUGINS=(
+  ~/.claude/plugins/decisions
+)
+
+cdsp() {
+  local args=(--dangerously-skip-permissions)
+  for dir in "${CDSP_PLUGINS[@]}"; do
+    args+=(--plugin-dir "$dir")
+  done
+  claude "${args[@]}" "$@"
+}
+
 # Neovim profiles (NVIM_APPNAME + lazy deps)
 alias mvim='_nvim_profile mvim'
 alias xvim='_nvim_profile xvim'      # Executable: REPL, DAP, tmux send
