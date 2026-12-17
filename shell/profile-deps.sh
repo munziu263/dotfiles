@@ -5,6 +5,7 @@
 #
 # deps.txt format (one per line):
 #   brew:package        — install via brew
+#   brew:package=cmd    — same, when the command it provides has another name
 #   pip:package         — install via pip/pipx
 #   npm:package         — install via npm -g
 #   cargo:package       — install via cargo
@@ -32,7 +33,9 @@ while IFS= read -r line || [[ -n "$line" ]]; do
 
     case "$manager" in
         brew)
-            if ! command -v "$package" &>/dev/null; then
+            cmd="${package#*=}"
+            package="${package%%=*}"
+            if ! command -v "$cmd" &>/dev/null; then
                 echo "📦 Installing $package via brew..."
                 HOMEBREW_NO_AUTO_UPDATE=1 brew install "$package"
                 installed=$((installed + 1))

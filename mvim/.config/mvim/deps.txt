@@ -2,3 +2,5 @@
 # Python (daily driver)
 brew:ty
 brew:ruff
+# nvim-treesitter (main branch) compiles parsers with the tree-sitter CLI
+brew:tree-sitter-cli=tree-sitter

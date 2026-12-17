@@ -23,6 +23,9 @@ local langs = {
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
+		branch = "main", -- the rewrite; `master` is archived and lacks install()
+		-- Pinned: later commits need Neovim 0.12 (vim.list). Unpin after upgrading Neovim.
+		commit = "fcd51bbe9245aa9b79a3930ed9ac42e16e1cf33f",
 		build = ":TSUpdate",
 		config = function()
 			-- Install parsers
