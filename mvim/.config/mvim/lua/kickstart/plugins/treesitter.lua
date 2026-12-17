@@ -1,24 +1,6 @@
 -- Treesitter: parser installer + highlighting/indentation via Neovim builtins
--- New API (nvim-treesitter v1.x) — no more `configs` module
-
-local langs = {
-	"bash",
-	"c",
-	"diff",
-	"html",
-	"java",
-	"javascript",
-	"lua",
-	"luadoc",
-	"markdown",
-	"markdown_inline",
-	"python",
-	"query",
-	"typescript",
-	"vim",
-	"vimdoc",
-	"zig",
-}
+-- New API (nvim-treesitter main branch) — no more `configs` module.
+-- Which parsers: lua/languages.lua (core ones now, the rest when first needed).
 
 return {
 	{
@@ -28,15 +10,33 @@ return {
 		commit = "fcd51bbe9245aa9b79a3930ed9ac42e16e1cf33f",
 		build = ":TSUpdate",
 		config = function()
-			-- Install parsers
-			require("nvim-treesitter").install(langs)
+			local languages = require("languages")
+			local ts = require("nvim-treesitter")
+			ts.install(languages.parsers_now())
 
-			-- Enable treesitter highlighting + indentation for installed languages
+			local function start(buf, lang)
+				if vim.api.nvim_buf_is_valid(buf) and pcall(vim.treesitter.start, buf, lang) then
+					vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+				end
+			end
+
+			-- Highlight any file whose parser is installed; install the parsers of
+			-- an on-demand language the first time one of its files is opened.
 			vim.api.nvim_create_autocmd("FileType", {
-				pattern = langs,
-				callback = function()
-					vim.treesitter.start()
-					vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+				callback = function(ev)
+					local lang = vim.treesitter.language.get_lang(ev.match)
+					if not lang then
+						return
+					end
+					if pcall(vim.treesitter.language.add, lang) and vim.treesitter.language.add(lang) then
+						return start(ev.buf, lang)
+					end
+					local wanted = languages.parsers_for(ev.match)
+					if wanted then
+						ts.install(wanted):await(vim.schedule_wrap(function()
+							start(ev.buf, lang)
+						end))
+					end
 				end,
 			})
 		end,

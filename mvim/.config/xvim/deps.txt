@@ -1,2 +1,0 @@
-# xvim dependencies
-brew:gdb

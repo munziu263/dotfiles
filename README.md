@@ -1,6 +1,6 @@
 # dotfiles
 
-My development environment. Neovim profiles + tmux + starship.
+My development environment. Neovim + tmux + starship.
 
 ## Quick Start
 
@@ -15,21 +15,23 @@ cd ~/dotfiles
 | Package | What |
 |---------|------|
 | `mvim` | Neovim config — Lazy.nvim, Catppuccin Mocha, Telescope, Treesitter, LSP |
-| `tmux` | tmux config — vim-tmux-navigator, Catppuccin, sessionx, OSC 52 clipboard |
+| `tmux` | tmux config — Catppuccin, sessionx, OSC 52 clipboard |
 | `starship` | Starship prompt — Catppuccin Mocha palette |
-| `shell` | Shell aliases for Neovim profiles |
+| `shell` | Shell aliases |
 
-## Neovim Profiles
+## Neovim
 
-Uses `NVIM_APPNAME` to run multiple independent configs:
+One config, `mvim` (`NVIM_APPNAME=mvim`, at `~/.config/mvim/`), kept small.
 
-```bash
-mvim          # Main config (daily driver)
-# pvim        # Python (pyright, ruff, debugpy) — coming soon
-# tvim        # TypeScript (ts_ls, prettier) — coming soon
-```
+Languages live in `mvim/.config/mvim/lua/languages.lua`:
 
-Each profile is a full standalone config at `~/.config/<name>/`.
+- **Core** (set up on every machine): Lua, Python, Zig, C and C++.
+- **On demand** (nothing installed or started until a file of that type is first
+  opened): TypeScript/JavaScript, Swift, Mojo.
+
+Ctrl-h/j/k/l move between Neovim windows and on to the neighbouring Rex pane.
+Earlier per-language profiles (pvim, tvim, ...) and the xvim profile were dropped
+in December 2026; see git history.
 
 ## Structure
 
@@ -43,11 +45,3 @@ dotfiles/
 ├── shell/.aliases          → ~/.aliases
 └── bootstrap.sh
 ```
-
-## Adding a New Neovim Profile
-
-1. Copy `mvim` as a starting point: `cp -r mvim pvim`
-2. Rename the inner dir: `mv pvim/.config/{mvim,pvim}`
-3. Customize plugins for your language
-4. Add alias to `shell/.aliases`: `alias pvim='NVIM_APPNAME=pvim nvim'`
-5. `stow pvim`
