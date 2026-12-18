@@ -4,3 +4,6 @@ brew:ty
 brew:ruff
 # nvim-treesitter (main branch) compiles parsers with the tree-sitter CLI
 brew:tree-sitter-cli=tree-sitter
+# Git screen (Space g g in mvim, Ctrl-b g in Rex) and CSV viewer (Ctrl-b e on a .csv)
+brew:lazygit
+brew:csvlens

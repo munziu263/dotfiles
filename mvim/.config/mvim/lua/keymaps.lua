@@ -35,7 +35,7 @@ vim.keymap.set("n", "<leader>lr", "<cmd>RuffCheck<cr>", { desc = "[L]int [R]uff 
 vim.keymap.set("n", "<leader>ln", "<cmd>cnext<cr>", { desc = "[L]int [N]ext quickfix entry" })
 vim.keymap.set("n", "<leader>lp", "<cmd>cprev<cr>", { desc = "[L]int [P]rev quickfix entry" })
 
--- Signify opens a new tab and I want to be able to close it without quiting the program
+-- Diff views open a new tab; close it without quitting the program
 vim.keymap.set("n", "<leader>tc", ":tabclose<cr>", { desc = "[T]ab [C]lose" })
 
 -- Insert discussion comment block: --- / ### munatsi -- <date> / cursor / ---

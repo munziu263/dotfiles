@@ -42,6 +42,7 @@ return {
 
       ensure_installed = {
         'debugpy',
+        'codelldb', -- C, C++ and Zig
       },
     }
     -- Dap View setup
