@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# code-tour — drive a guided code tour in a Neovim pane beside the agent.
+#
+#   code-tour open NAME           open the tour in ~/.cache/code-tour/NAME (stops.json must exist)
+#   code-tour go NAME N           show stop N
+#   code-tour reload NAME         re-read stops.json (after editing it), stay on the current stop
+#   code-tour note NAME FILE FROM TO TITLE TEXT
+#                                 pin an ad-hoc note (e.g. an answer) on lines FROM-TO
+#   code-tour status NAME         is the pane alive; which stop it shows
+#   code-tour close NAME          quit the Neovim pane
+#
+# The pane runs the user's mvim profile with tour.lua on top, so Ctrl-h/j/k/l
+# still move between Rex panes. Questions asked there (Space a) are sent with
+# `rex send --submit` to the block that ran `open` (this agent's $REX_BLOCK).
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BASE="${CODE_TOUR_HOME:-$HOME/.cache/code-tour}"
+PROFILE="${CODE_TOUR_NVIM_APPNAME:-mvim}"
+
+die() { echo "code-tour: $*" >&2; exit 1; }
+[ $# -ge 2 ] || { sed -n '2,13p' "$0"; exit 64; }
+cmd="$1"; name="$2"; shift 2
+dir="$BASE/$name"
+sock="$dir/nvim.sock"
+
+expr() { nvim --server "$sock" --remote-expr "$1"; }
+alive() { [ -S "$sock" ] && expr '1' >/dev/null 2>&1; }
+
+case "$cmd" in
+  open)
+    [ -f "$dir/stops.json" ] || die "write $dir/stops.json first"
+    js() { python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(eval(sys.argv[2], {}, {"d": d}))' "$dir/stops.json" "$1"; }
+    [ "$(js 'bool(d.get("root")) and len(d.get("stops", [])) > 0')" = True ] || die "stops.json needs root and stops"
+    [ -n "${REX_BLOCK:-}" ] || die "not in a Rex pane (REX_BLOCK unset)"
+    root="$(js 'd["root"]')"
+    [ -d "$root" ] || die "root $root is not a folder"
+    title="$(js 'd.get("title") or "Code tour"')"
+    if alive; then
+      echo "already open; showing stop 1"
+    else
+      rm -f "$sock"
+      # same dependency check the mvim alias runs; quiet no-op when all present
+      bash "${DOTFILES_DIR:-$HOME/dotfiles}/shell/profile-deps.sh" "$PROFILE" >/dev/null 2>&1 || true
+      rex split -b "$REX_BLOCK" --split=right --ratio 60 --label "Tour: $title" --focus=true \
+        -c "$root" --json -- \
+        env NVIM_APPNAME="$PROFILE" TOUR_DIR="$dir" TOUR_AGENT_BLOCK="$REX_BLOCK" \
+        nvim --listen "$sock" -c "luafile $HERE/tour.lua" \
+        | python3 -c 'import json,sys; print(json.load(sys.stdin)["block_ids"][0])' > "$dir/pane"
+      for _ in $(seq 1 50); do alive && break; sleep 0.2; done
+      alive || die "Neovim did not come up (socket $sock)"
+    fi
+    expr 'luaeval("Tour.go(1)")'
+    echo "pane $(cat "$dir/pane" 2>/dev/null)"
+    ;;
+  go)
+    alive || die "tour $name is not open"
+    expr "luaeval(\"Tour.go(${1:?stop number})\")"
+    ;;
+  reload)
+    alive || die "tour $name is not open"
+    expr 'luaeval("Tour.go(math.max(Tour.i, 1))")'
+    ;;
+  note)
+    alive || die "tour $name is not open"
+    [ $# -ge 5 ] || die "note NAME FILE FROM TO TITLE TEXT"
+    python3 -c 'import json,sys; f,a,b,t,n=sys.argv[1:6]; print(json.dumps({"file":f,"from":int(a),"to":int(b),"title":t,"note":n}))' \
+      "$1" "$2" "$3" "$4" "$5" > "$dir/note.json"
+    expr "luaeval(\"Tour.note_file()\")"
+    ;;
+  status)
+    if alive; then echo "open, stop $(expr 'luaeval("Tour.i")') of $(expr 'luaeval("#Tour.stops")'), pane $(cat "$dir/pane" 2>/dev/null)"; else echo "closed"; fi
+    ;;
+  close)
+    alive && nvim --server "$sock" --remote-send '<C-\><C-n>:qa!<CR>' || true
+    rm -f "$sock"; echo "closed"
+    ;;
+  *) die "unknown command $cmd" ;;
+esac

@@ -42,6 +42,7 @@ dotfiles/
 ├── mvim/.config/mvim/      → ~/.config/mvim/
 ├── tmux/.config/tmux/      → ~/.config/tmux/
 ├── starship/.config/       → ~/.config/starship.toml
+├── claude-plugins/.claude/ → ~/.claude/ (plugins, and skills such as code-tour)
 ├── shell/.aliases          → ~/.aliases
 └── bootstrap.sh
 ```

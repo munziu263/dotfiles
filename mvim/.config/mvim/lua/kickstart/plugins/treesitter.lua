@@ -28,10 +28,17 @@ return {
 					if not lang then
 						return
 					end
-					if pcall(vim.treesitter.language.add, lang) and vim.treesitter.language.add(lang) then
+					-- Ready only with its highlight queries too: a parser left over from
+					-- the old master branch (lazy/nvim-treesitter/parser/*.so) loads
+					-- fine but colours nothing, since main installs queries per language.
+					local has_parser = pcall(vim.treesitter.language.add, lang) and vim.treesitter.language.add(lang)
+					if has_parser and #vim.api.nvim_get_runtime_file("queries/" .. lang .. "/highlights.scm", true) > 0 then
 						return start(ev.buf, lang)
 					end
 					local wanted = languages.parsers_for(ev.match)
+					if not wanted and vim.tbl_contains(ts.get_available(), lang) then
+						wanted = { lang } -- any other language nvim-treesitter knows: install it on first open
+					end
 					if wanted then
 						ts.install(wanted):await(vim.schedule_wrap(function()
 							start(ev.buf, lang)
