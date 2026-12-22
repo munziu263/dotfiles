@@ -164,11 +164,30 @@ function M.ask(from, to)
       q,
     }, "\n")
     local rex = vim.env.REX_BIN_DIR and (vim.env.REX_BIN_DIR .. "/rex") or "rex"
+    local function failed(what, r)
+      vim.notify("code-tour: " .. what .. " failed: " .. (r.stderr or ""), vim.log.levels.ERROR)
+    end
+    -- Rex 1.0.1 (optimizer1-dev, Dec 2026) has no `rex send --submit`: paste the text
+    -- as one bracketed paste, so its newlines stay inside one message, then press Enter.
+    local function paste_then_enter()
+      local paste = "\27[200~" .. msg .. "\27[201~"
+      vim.system({ rex, "send", "-b", M.agent, paste }, { text = true }, vim.schedule_wrap(function(r)
+        if r.code ~= 0 then return failed("rex send", r) end
+        vim.defer_fn(function()
+          vim.system({ rex, "send-key", "-b", M.agent, "enter" }, { text = true }, vim.schedule_wrap(function(k)
+            if k.code ~= 0 then return failed("rex send-key", k) end
+            vim.notify("Sent to Claude: " .. where)
+          end))
+        end, 300)
+      end))
+    end
     vim.system({ rex, "send", "--submit", "-b", M.agent, msg }, { text = true }, vim.schedule_wrap(function(r)
       if r.code == 0 then
         vim.notify("Sent to Claude: " .. where)
+      elseif (r.stderr or ""):find("unknown flag") then
+        paste_then_enter()
       else
-        vim.notify("code-tour: rex send failed: " .. (r.stderr or ""), vim.log.levels.ERROR)
+        failed("rex send", r)
       end
     end))
   end)
